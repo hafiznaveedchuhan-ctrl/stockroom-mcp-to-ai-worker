@@ -8,7 +8,7 @@ Apply to every task: REQ-26 (secrets) and REQ-27 (Naveed approves outside change
 
 ## Phase C: data, match, read tools
 
-**Blocked until:** ADR-0004 (D1) and ADR-0005 (D2) are decided, and Naveed's `ARCHITECTURE.md` exists.
+**Blocked until:** Naveed's `ARCHITECTURE.md` exists. ADR-0004 and ADR-0005 are decided.
 
 | ID | Task | REQ | Files | Proof | Status |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Apply to every task: REQ-26 (secrets) and REQ-27 (Naveed approves outside change
 
 ## Phase E: actions, approvals, injection
 
-**Blocked until:** ADR-0006 (D3) is decided.
+ADR-0006 is decided: managers only.
 
 | ID | Task | REQ | Files | Proof | Status |
 |---|---|---|---|---|---|

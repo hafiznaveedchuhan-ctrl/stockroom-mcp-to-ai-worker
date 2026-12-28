@@ -1,6 +1,6 @@
 # ADR-0006: Who may approve held invoices (D3)
 
-**Status:** PROPOSED
+**Status:** Accepted (2026-12-28)
 
 ## Context
 Held invoices need a person's decision. README's default is manager only. Under every option, the person must belong to the invoice's company and confirm the action.
@@ -14,10 +14,12 @@ Held invoices need a person's decision. README's default is manager only. Under 
 | C. Manager, but not the person who approved the PO | Best fraud control; a one-manager company gets stuck |
 
 ## Decision
-
+Option A: managers only.
 
 ## Consequences
-To be written after the decision. Blocks Phase E. Option B also changes migration 002, so it is best decided before Phase C.
+- `approve_held_invoice` and `reject_held_invoice` are manager tools. Staff and `worker` are refused.
+- Migration 002 needs no extra policy column.
+- A manager may approve an invoice for a PO they approved themselves.
 
 ## Who decided
-
+Naveed, by choosing from the options above. Written down by Claude.
