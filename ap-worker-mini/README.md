@@ -4,6 +4,13 @@ Naveed's personal, learning-only build of Panaversity Part II
 (learn-self-improving-workers), compressed into ONE folder and ONE README.
 Not for submission. All companies, people and data are fictional.
 
+This README is the human overview. The working documents are:
+- [specs/spec.md](specs/spec.md): requirements, the source of truth
+- [specs/plan.md](specs/plan.md): how it is built
+- [specs/tasks.md](specs/tasks.md): the task list
+- [docs/adr/](docs/adr/): decisions
+- [progress.md](progress.md): where we are now
+
 ---
 
 ## 1. The scenario
@@ -187,7 +194,8 @@ docs. Do not guess syntax. A second run the same day must change nothing.
 - D2 Auto-settle limit: above what amount must a person approve
 - D3 Who may approve: manager only (default) or also staff under a limit
 - D4 Run budget: turns, dollars, seconds
-Claude may suggest options; Naveed chooses and records them in NOTES.md.
+Claude may suggest options; Naveed chooses and records them in
+[docs/adr/](docs/adr/) (ADR-0004 to ADR-0007).
 
 `ARCHITECTURE.md` is written by Naveed himself before Phase C: boxes and
 arrows (cron, worker loop, tools, action layer, Neon, model API, Claude/ChatGPT),
