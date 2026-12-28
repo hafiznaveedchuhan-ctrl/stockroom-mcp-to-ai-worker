@@ -7,12 +7,14 @@ import {
   type Draft,
   type Line,
 } from "./rules.ts";
+import { getInvoiceMatch, listOpenInvoices } from "./ap/read.ts";
 
 // The server validates each individual tool shape before dispatch.
 export interface Args {
   sku?: string;
   supplier?: string;
   po?: string;
+  invoice?: string;
   name?: string;
   notes?: string;
   query?: string;
@@ -124,6 +126,10 @@ export async function run(
       );
     case "get_purchase_order":
       return [await order(q, po!)];
+    case "list_open_invoices":
+      return listOpenInvoices(q, offset);
+    case "get_invoice_match":
+      return [await getInvoiceMatch(q, a.invoice!)];
     case "get_inventory_audit":
       return q(
         "select action,request_id,detail,at from audit_log order by id desc limit 50 offset $1",

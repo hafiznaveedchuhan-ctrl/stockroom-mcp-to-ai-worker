@@ -33,8 +33,8 @@ Two fictional distributors, Karachi Traders (Rosa) and Lahore Supplies (Ben), ch
 - Money is integer paisa; the business timezone is Asia/Karachi.
 
 **REQ-05 Each company has one policy row:** price tolerance, quantity tolerance, auto-settle limit.
-- Tolerance values: **TBD: Naveed decides** (D1, ADR-0004).
-- Limit value: **TBD: Naveed decides** (D2, ADR-0005).
+- Tolerance values: 0 paisa and 0 units (D1, ADR-0004).
+- Limit value: 250,000 paisa, PKR 2,500 (D2, ADR-0005).
 
 **REQ-06 Decisions and run records are append-only.**
 - The runtime role cannot UPDATE or DELETE `ap_decisions` or `worker_runs`.
@@ -46,7 +46,7 @@ Two fictional distributors, Karachi Traders (Rosa) and Lahore Supplies (Ben), ch
 
 **REQ-08 Code computes the three-way match.** No model is involved.
 - It checks quantity, price, totals, duplicate and missing PO.
-- The exact meaning of "clean": **TBD: Naveed decides** (D1, ADR-0004).
+- "Clean" means price and quantity match exactly, the PO is known and approved, the supplier is the same, there is no duplicate, and the lines add up to the total (D1, ADR-0004).
 
 **REQ-09 The same goods are not paid for twice.**
 - A repeated bill is a mismatch even when its invoice number is different.
@@ -70,13 +70,13 @@ Rule: the model may CHOOSE an action; code DECIDES if it is allowed.
 **REQ-13 Settle** is allowed only if the match is clean and the total is within the auto-settle limit.
 - Code recomputes the match itself. A mismatched invoice is refused even if the model asks.
 - Settling twice leaves one decision.
-- Limit value: **TBD: Naveed decides** (D2, ADR-0005).
+- The limit is PKR 2,500. A total of exactly PKR 2,500 is allowed; anything above it is refused (D2, ADR-0005).
 
 **REQ-14 Hold** sets status `held` and writes one decision row with a reason.
 
 **REQ-15 People approve or reject held invoices** through `approve_held_invoice` and `reject_held_invoice`.
 - Own company only, held invoices only, with `requireConfirmation()`.
-- README default is manager only. Final rule: **TBD: Naveed decides** (D3, ADR-0006).
+- Managers only. Staff and `worker` are refused (D3, ADR-0006).
 
 **REQ-16 Every write goes through the action layer with an idempotency key.**
 - The worker's key is run id + invoice.
@@ -91,7 +91,7 @@ Rule: the model may CHOOSE an action; code DECIDES if it is allowed.
 - Every `tool_use` gets exactly one `tool_result`, matched by id.
 
 **REQ-19 Every run has a budget:** turns, dollars and seconds, checked before every model call.
-- Values: **TBD: Naveed decides** (D4, ADR-0007).
+- Limits per company run: 15 turns, $0.15 and 120 seconds (D4, ADR-0007).
 
 **REQ-20 Every run ends with one stop reason:** `finished`, `turn_limit`, `cost_cap`, `time_limit`, `model_declined` or `failed`.
 - A test reaches each one.
@@ -129,7 +129,7 @@ Rule: the model may CHOOSE an action; code DECIDES if it is allowed.
 **REQ-29 It works live.**
 - A cron run settles clean invoices and holds the rest; a second run changes nothing.
 - Rosa sees only Karachi Traders' report; Ben sees only Lahore Supplies'.
-- An authorised person approves a held invoice in Claude with confirmation.
+- A manager approves a held invoice in Claude with confirmation.
 - Naveed can explain where the company comes from, why the model cannot settle a bad invoice, and which test proves isolation.
 
 ## Out of scope
@@ -140,8 +140,4 @@ Claude Agent SDK, Managed Agents, vaults, webhooks and queues, PDFs and R2, memo
 
 | Item | Where |
 |---|---|
-| D1 match rule | ADR-0004 |
-| D2 auto-settle limit | ADR-0005 |
-| D3 who approves | ADR-0006 |
-| D4 run budget | ADR-0007 |
 | `AP_MODEL` | Before T-12 |

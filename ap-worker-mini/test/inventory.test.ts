@@ -68,7 +68,7 @@ describe("two companies over OAuth and MCP", () => {
         _meta?: { securitySchemes?: unknown; ui?: unknown };
       }[];
     }>(a.token, "tools/list", {});
-    expect(list.result?.tools).toHaveLength(23);
+    expect(list.result?.tools).toHaveLength(25);
     expect(list.result?.tools.map((t) => t.name).sort()).toEqual(
       Object.keys(inputs).sort(),
     );
@@ -164,7 +164,7 @@ describe("two companies over OAuth and MCP", () => {
       await client.connect(transport);
       expect(client.getNegotiatedProtocolVersion()).toBe(version);
       expect(client.getServerCapabilities()?.tools).toBeDefined();
-      expect((await client.listTools()).tools).toHaveLength(23);
+      expect((await client.listTools()).tools).toHaveLength(25);
       const levels = await client.callTool({
         name: "get_stock_levels",
         arguments: { sku: "A100" },

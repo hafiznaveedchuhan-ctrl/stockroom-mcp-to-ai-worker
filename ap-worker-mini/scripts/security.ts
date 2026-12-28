@@ -9,6 +9,15 @@ for (const pattern of [
   "security_invoker=true",
 ])
   assert(sql.includes(pattern), pattern);
+const ap = readFileSync("db/migrations/002_ap.sql", "utf8");
+for (const pattern of [
+  "FORCE ROW LEVEL SECURITY",
+  "ENABLE ROW LEVEL SECURITY",
+  "WITH CHECK",
+])
+  assert(ap.includes(pattern), "002: " + pattern);
+for (const [, table] of ap.matchAll(/CREATE TABLE (\w+)/g))
+  assert(ap.includes("'" + table + "'"), "002: no RLS for " + table);
 const tenant = readFileSync("src/tenant.ts", "utf8");
 assert(tenant.includes("set_config('app.tenant_id',$1,true)"));
 for (const folder of [

@@ -8,20 +8,20 @@ Apply to every task: REQ-26 (secrets) and REQ-27 (Naveed approves outside change
 
 ## Phase C: data, match, read tools
 
-**Blocked until:** Naveed's `ARCHITECTURE.md` exists. ADR-0004 and ADR-0005 are decided.
+Done on 2026-12-28.
 
 | ID | Task | REQ | Files | Proof | Status |
 |---|---|---|---|---|---|
-| T-01 | Create the five AP tables with forced RLS and explicit grants | 03, 04, 05, 06 | `db/migrations/002_ap.sql`, `scripts/security.ts` | `isolation.test.ts`: RLS is forced on all five tables; UPDATE and DELETE on decisions and runs are refused | [ ] |
-| T-02 | Load migration 002 in the test database and the owner script | 04, 24 | `test/postgres.ts`, `scripts/database.ts` | Existing 14 tests still pass with 002 loaded | [ ] |
-| T-03 | Seed policy rows and seven invoice cases per company | 05, 07 | `db/seed_ap.sql`, `scripts/database.ts`, `test/postgres.ts` | `match.test.ts`: every case exists for both companies | [ ] |
-| T-04 | Write the pure three-way match | 08, 09 | `src/ap/match.ts`, `test/match.test.ts` | `match.test.ts`: every seed case gives the expected result, including tolerance edges and cumulative quantity | [ ] |
-| T-05 | Add `list_open_invoices` and `get_invoice_match`, with the untrusted-text wrapper | 01, 10, 11, 17 | `src/ap/read.ts`, `src/ap/prompt.ts`, `src/rules.ts`, `src/server.ts`, `test/inventory.test.ts` | `inventory.test.ts`: tool list is correct; `isolation.test.ts`: note text cannot close the wrapper | [ ] |
-| T-06 | Prove read isolation in both directions | 01, 03 | `test/isolation.test.ts` | `isolation.test.ts`: foreign ids look missing for Rosa and for Ben | [ ] |
+| T-01 | Create the five AP tables with forced RLS and explicit grants | 03, 04, 05, 06 | `db/migrations/002_ap.sql`, `scripts/security.ts` | `isolation.test.ts`: RLS is forced on all five tables; UPDATE and DELETE on decisions and runs are refused | [x] |
+| T-02 | Load migration 002 in the test database and the owner script | 04, 24 | `test/postgres.ts`, `scripts/database.ts` | Existing 14 tests still pass with 002 loaded | [x] |
+| T-03 | Seed policy rows and seven invoice cases per company | 05, 07 | `db/seed_ap.sql`, `scripts/database.ts`, `test/postgres.ts` | `match.test.ts`: every case exists for both companies | [x] |
+| T-04 | Write the pure three-way match | 08, 09 | `src/ap/match.ts`, `test/match.test.ts` | `match.test.ts`: every seed case gives the expected result, including tolerance edges and cumulative quantity | [x] |
+| T-05 | Add `list_open_invoices` and `get_invoice_match`, with the untrusted-text wrapper | 01, 10, 11, 17 | `src/ap/read.ts`, `src/ap/prompt.ts`, `src/rules.ts`, `src/server.ts`, `test/inventory.test.ts` | `inventory.test.ts`: tool list is correct; `isolation.test.ts`: note text cannot close the wrapper | [x] |
+| T-06 | Prove read isolation in both directions | 01, 03 | `test/isolation.test.ts` | `isolation.test.ts`: foreign ids look missing for Rosa and for Ben | [x] |
 
 ## Phase D: loop, budget, run record
 
-**Blocked until:** ADR-0007 (D4) is decided. T-12 also needs `AP_MODEL` and the API key in `.dev.vars`.
+ADR-0007 is decided: 15 turns, $0.15, 120 seconds. **T-12 is blocked until** it has `AP_MODEL` and the API key in `.dev.vars`.
 
 | ID | Task | REQ | Files | Proof | Status |
 |---|---|---|---|---|---|

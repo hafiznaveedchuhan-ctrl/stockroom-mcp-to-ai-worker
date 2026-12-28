@@ -75,6 +75,8 @@ export const inputs = {
   },
   get_inventory_dashboard: range,
   get_inventory_audit: page,
+  list_open_invoices: page,
+  get_invoice_match: { invoice: label },
 };
 export type Tool = keyof typeof inputs;
 export const managers = new Set<Tool>([

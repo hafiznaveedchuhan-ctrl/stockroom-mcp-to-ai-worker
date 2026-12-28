@@ -10,7 +10,8 @@ Decisions and their options are in [docs/adr](../docs/adr/).
 | A Plan | Done |
 | B Copy and rename | Done |
 | Spec-driven docs | Done, see [progress.md](../progress.md) |
-| C to G | Not started, see [tasks.md](tasks.md) |
+| C Data, match, read tools | Done |
+| D to G | Not started, see [tasks.md](tasks.md) |
 
 ### Phase B results
 - Node upgraded from v24.17.0 to v24.22.3 (ADR-0001).
@@ -75,7 +76,7 @@ MCP tools go from 23 to 28: three reads and two human approval tools. `settle_in
 - Grants are explicit: 001's `GRANT SELECT ON ALL TABLES` covered only the tables that existed then.
 - `po_id` has no foreign key, so an unknown PO can be stored.
 - The seeded duplicate has a different invoice number, because the unique rule already blocks an exact repeat.
-- `ap_policies` values wait for ADR-0004 and ADR-0005.
+- Both seed companies get the `ap_policies` values from ADR-0004 and ADR-0005.
 
 ## Worker flow
 

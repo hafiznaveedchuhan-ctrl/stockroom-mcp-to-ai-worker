@@ -11,6 +11,7 @@ CLAUDE.md -> `progress.md` -> `specs/spec.md` -> `specs/plan.md` -> `specs/tasks
 - Work only in `ap-worker-mini/`. `../step-21-capstone-mcp-app` is read-only reference.
 - Ask Naveed before every command.
 - Never commit, push, tag, deploy, set secrets, or create or delete cloud resources without Naveed's "haan" for that exact command.
+- Before any commit or push, show the file list and diff summary, then wait for "haan" for that exact push.
 - Do not guess an API, CLI flag, config key or price. Read the official docs and name the source.
 - Work on one phase at a time, then STOP and show the results.
 - Never fill in a PROPOSED ADR; Naveed decides.

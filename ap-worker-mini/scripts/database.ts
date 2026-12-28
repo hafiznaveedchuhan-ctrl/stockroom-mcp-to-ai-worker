@@ -19,9 +19,10 @@ if (
 const db = new Client({ connectionString: url });
 try {
   await db.connect();
-  if (mode === "migrate")
-    await db.query(readFileSync("db/migrations/001_inventory.sql", "utf8"));
-  else {
+  if (mode === "migrate") {
+    for (const file of ["001_inventory.sql", "002_ap.sql"])
+      await db.query(readFileSync("db/migrations/" + file, "utf8"));
+  } else {
     const orgs = [process.env.COMPANY_A, process.env.COMPANY_B];
     if (!orgs[0] || !orgs[1] || orgs[0] === orgs[1])
       throw Error("Two separate test organizations required");
@@ -33,6 +34,7 @@ try {
         [org],
       );
       await db.query(readFileSync("db/seed.sql", "utf8"));
+      await db.query(readFileSync("db/seed_ap.sql", "utf8"));
       if (org === orgs[1]) {
         await db.query(
           "insert into purchase_orders(po,supplier,notes) values('PO-900','North Supply','Second company fixture')",
