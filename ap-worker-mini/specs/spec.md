@@ -99,7 +99,7 @@ Rule: the model may CHOOSE an action; code DECIDES if it is allowed.
 **REQ-21 Every run writes one run record:** run id, start and end, stop reason, turns, input and output tokens, cost in micro-USD, invoices seen, settled and held.
 
 **REQ-22 Model and prices are configuration.**
-- `AP_MODEL` selects the model: the cheapest current Claude model that passes the golden set. Value: **TBD: Naveed decides**.
+- `AP_MODEL` selects the model: the cheapest current Claude model that passes the golden set. Value: `claude-haiku-5-5`.
 - `ANTHROPIC_API_KEY` is a secret from a workspace with a monthly spending limit.
 - The price file states its date and source page.
 
@@ -138,6 +138,4 @@ Claude Agent SDK, Managed Agents, vaults, webhooks and queues, PDFs and R2, memo
 
 ## Open items
 
-| Item | Where |
-|---|---|
-| `AP_MODEL` | Before T-12 |
+None.

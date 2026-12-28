@@ -1,8 +1,8 @@
 import type { Query, TenantContext } from "./tenant.ts";
 import {
+  authorize,
   check,
   isRead,
-  managers,
   type Tool,
   type Draft,
   type Line,
@@ -67,10 +67,7 @@ export async function run(
   a: Args,
   draft?: Draft,
 ): Promise<Row[]> {
-  check(
-    !managers.has(n) || t.role === "manager",
-    "Manager permission required.",
-  );
+  authorize(t.role, n);
   const { sku, supplier, po, offset = 0 } = a;
   const dates = [a.from ?? null, a.until ?? null];
   if (a.from && a.until)

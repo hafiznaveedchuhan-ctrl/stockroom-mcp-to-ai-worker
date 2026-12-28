@@ -22,6 +22,7 @@ import { requireIdentity } from "./identity";
 import { forTenant } from "./tenant";
 import { READ, WRITE, ADMIN } from "./scopes";
 import {
+  authorize,
   check,
   confirms,
   inputs,
@@ -112,10 +113,7 @@ async function invoke(
   const started = Date.now();
   let outcome = "refused";
   try {
-    check(
-      !managers.has(n) || t.role === "manager",
-      "Manager permission required.",
-    );
+    authorize(t.role, n);
     const state = privateState(t);
     if (!isRead(n))
       check(await state.limit(), "Write limit reached. Retry in a minute.");

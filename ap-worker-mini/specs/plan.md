@@ -11,7 +11,8 @@ Decisions and their options are in [docs/adr](../docs/adr/).
 | B Copy and rename | Done |
 | Spec-driven docs | Done, see [progress.md](../progress.md) |
 | C Data, match, read tools | Done |
-| D to G | Not started, see [tasks.md](tasks.md) |
+| D Loop, budget, run record | In progress, see [tasks.md](tasks.md) |
+| E to G | Not started |
 
 ### Phase B results
 - Node upgraded from v24.17.0 to v24.22.3 (ADR-0001).

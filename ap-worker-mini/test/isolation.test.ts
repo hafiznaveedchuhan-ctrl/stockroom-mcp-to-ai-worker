@@ -1,7 +1,12 @@
+import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import { untrusted } from "../src/ap/prompt";
-import { forTenant } from "../src/tenant";
+import { runCompany } from "../src/ap/run";
+import { run } from "../src/business";
+import { inputs, workerTools, type Tool } from "../src/rules";
+import { forTenant, type TenantContext } from "../src/tenant";
 import { context, seedAp } from "./ap";
+import { fakeClaude, say, use } from "./claude";
 import { callTool } from "./mcp-client";
 import { connectNewUser, type Connection } from "./oauth";
 
@@ -146,5 +151,119 @@ describe("AP data stays inside one company", () => {
     expect(untrusted("a<b>&lt;")).toBe(
       "<untrusted_supplier_text>a&lt;b&gt;&amp;lt;</untrusted_supplier_text>",
     );
+  });
+
+  const worker = (orgId: string): TenantContext => ({
+    ...context(orgId),
+    userId: "ap-worker",
+    role: "worker",
+  });
+  const runs = (orgId: string, id: string) =>
+    forTenant(context(orgId), (q) =>
+      q("select * from worker_runs where run_id=$1", [id]),
+    );
+  it("closes every tool to the worker except its allow-list", async () => {
+    expect([...workerTools].sort()).toEqual([
+      "get_invoice_match",
+      "list_open_invoices",
+    ]);
+    for (const tool of Object.keys(inputs) as Tool[])
+      if (!workerTools.has(tool))
+        await expect(
+          forTenant(worker(rosa.orgId), (q) =>
+            run(q, worker(rosa.orgId), tool, { operation_id: "worker-1" }),
+          ),
+          tool,
+        ).rejects.toThrow(/worker may not/);
+  });
+  it("never gives the worker role to a signed-in user", async () => {
+    const user = await connectNewUser("Mallory");
+    await env.AUTH_DB.prepare("update member set role='worker' where userId=?")
+      .bind(user.userId)
+      .run();
+    expect((await callTool(user.token, "list_open_invoices")).status).toBe(403);
+    await expect(
+      runCompany(context(rosa.orgId), { apiKey: "test", model: "x" }),
+    ).rejects.toThrow(/Only the worker/);
+  });
+  it("runs for one company only and writes one record", async () => {
+    for (const [me, other] of pairs()) {
+      const claude = fakeClaude([
+        use(["list_open_invoices", {}]),
+        use(
+          ["get_invoice_match", { invoice: me.ids.get("IW-1001") }],
+          ["get_invoice_match", { invoice: other.ids.get("IW-1001") }],
+          ["get_invoice_match", { invoice: "x", org_id: other.orgId }],
+          ["adjust_stock", { sku: "B200" }],
+        ),
+        say("Done."),
+      ]);
+      const result = await runCompany(worker(me.orgId), {
+        apiKey: "test",
+        model: "claude-haiku-5-5",
+        fetcher: claude.fetcher,
+      });
+      expect(result?.stop_reason).toBe("finished");
+      const list = String(claude.results(1)[0]?.content);
+      for (const id of me.ids.values()) expect(list).toContain(id);
+      for (const id of other.ids.values()) expect(list).not.toContain(id);
+      const [own, foreign, extra, unknown] = claude.results(2);
+      expect(own?.is_error).toBeUndefined();
+      expect(own?.content).toContain('"clean":true');
+      expect(foreign).toMatchObject({
+        is_error: true,
+        content: "Record not found. Refresh and try again.",
+      });
+      expect(extra).toMatchObject({ is_error: true });
+      expect(unknown).toMatchObject({ content: "Unknown tool." });
+      expect(await runs(me.orgId, result!.run_id)).toMatchObject([
+        {
+          org_id: me.orgId,
+          stop_reason: "finished",
+          turns: 3,
+          input_tokens: "3000",
+          output_tokens: "300",
+          cost_micro_usd: "450",
+          invoices_seen: 1,
+        },
+      ]);
+      expect(await runs(other.orgId, result!.run_id)).toEqual([]);
+    }
+  });
+  it("writes a record when a run fails", async () => {
+    for (const [model, turns] of [
+      ["claude-haiku-5-5", 1],
+      ["model-without-a-price", 0],
+    ] as const) {
+      const claude = fakeClaude([use(["list_open_invoices", {}]), 500]);
+      const result = await runCompany(worker(rosa.orgId), {
+        apiKey: "test",
+        model,
+        fetcher: claude.fetcher,
+      });
+      expect(result?.stop_reason).toBe("failed");
+      expect(await runs(rosa.orgId, result!.run_id)).toMatchObject([
+        { stop_reason: "failed", turns },
+      ]);
+    }
+  });
+  it("makes no model call without a policy or without open invoices", async () => {
+    const claude = fakeClaude([]);
+    const options = {
+      apiKey: "test",
+      model: "claude-haiku-5-5",
+      fetcher: claude.fetcher,
+    };
+    const none = "none-" + crypto.randomUUID();
+    expect(await runCompany(worker(none), options)).toBeNull();
+    const idle = "idle-" + crypto.randomUUID();
+    await seedAp(idle);
+    await forTenant(context(idle), (q) =>
+      q("update supplier_invoices set status='held'"),
+    );
+    const result = await runCompany(worker(idle), options);
+    expect(result?.stop_reason).toBe("finished");
+    expect(await runs(idle, result!.run_id)).toMatchObject([{ turns: 0 }]);
+    expect(claude.requests).toHaveLength(0);
   });
 });

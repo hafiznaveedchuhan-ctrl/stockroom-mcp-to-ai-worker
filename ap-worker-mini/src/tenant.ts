@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
 import { Client } from "pg";
 import { ORG_CLAIM } from "./auth";
-export type Role = "staff" | "manager";
+/** "worker" is only for the scheduled run. resolveTenant() never returns it. */
+export type Role = "staff" | "manager" | "worker";
 export type Tier = "shared";
 export interface TenantContext {
   orgId: string;

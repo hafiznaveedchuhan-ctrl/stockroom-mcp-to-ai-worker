@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Role } from "./tenant.ts";
 export const sku = z
   .string()
   .trim()
@@ -89,6 +90,11 @@ export const managers = new Set<Tool>([
   "close_purchase_order",
   "get_inventory_audit",
 ]);
+/** Everything else is closed to the scheduled worker, including new tools. */
+export const workerTools = new Set<Tool>([
+  "list_open_invoices",
+  "get_invoice_match",
+]);
 export const isRead = (name: Tool) => /^(get|list|search)_/.test(name);
 export const confirms = (n: Tool) =>
   !isRead(n) &&
@@ -103,6 +109,16 @@ export function check(
   message = "Record not found. Refresh and try again.",
 ): asserts ok {
   if (!ok) throw new Problem(message);
+}
+export function authorize(role: Role, n: Tool) {
+  check(
+    role !== "worker" || workerTools.has(n),
+    "The worker may not use this tool.",
+  );
+  check(
+    !managers.has(n) || role === "manager",
+    "Manager permission required.",
+  );
 }
 export function suggest(
   onHand: number,

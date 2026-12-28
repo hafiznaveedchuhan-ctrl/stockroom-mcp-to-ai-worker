@@ -21,15 +21,15 @@ Done on 2026-12-28.
 
 ## Phase D: loop, budget, run record
 
-ADR-0007 is decided: 15 turns, $0.15, 120 seconds. **T-12 is blocked until** it has `AP_MODEL` and the API key in `.dev.vars`.
+ADR-0007 is decided: 15 turns, $0.15, 120 seconds. Naveed chose `AP_MODEL` = `claude-haiku-5-5`. **T-12 is blocked until** the API key is in `.dev.vars` and Naveed approves how the run is started locally.
 
 | ID | Task | REQ | Files | Proof | Status |
 |---|---|---|---|---|---|
-| T-07 | Add model prices with date, source and both Haiku tiers | 22 | `src/ap/prices.ts`, `test/budget.test.ts` | `budget.test.ts`: cost is right below and above 100k tokens | [ ] |
-| T-08 | Add the run budget, checked before every model call | 19 | `src/ap/budget.ts`, `test/budget.test.ts` | `budget.test.ts`: no call is made once a limit would be passed | [ ] |
-| T-09 | Write the system prompt | 17, 18 | `src/ap/prompt.ts` | `injection.test.ts` in T-17; read through by Naveed | [ ] |
-| T-10 | Write the agent loop | 18, 20 | `src/ap/loop.ts`, `test/budget.test.ts` | `budget.test.ts`: every stop reason is reached; each `tool_use` gets one matching `tool_result` | [ ] |
-| T-11 | Add role `worker`, its allow-list, and one run per company with a run record | 02, 21 | `src/tenant.ts`, `src/ap/run.ts`, `src/server.ts`, `test/isolation.test.ts` | `isolation.test.ts`: `worker` is refused every other tool; one row is written even when a run fails | [ ] |
+| T-07 | Add model prices with date, source and both Haiku tiers | 22 | `src/ap/prices.ts`, `test/budget.test.ts` | `budget.test.ts`: cost is right below and above 100k tokens | [x] |
+| T-08 | Add the run budget, checked before every model call | 19 | `src/ap/budget.ts`, `test/budget.test.ts` | `budget.test.ts`: no call is made once a limit would be passed | [x] |
+| T-09 | Write the system prompt | 17, 18 | `src/ap/prompt.ts` | `injection.test.ts` in T-17; read through by Naveed | [x] |
+| T-10 | Write the agent loop | 18, 20 | `src/ap/loop.ts`, `test/budget.test.ts` | `budget.test.ts`: every stop reason is reached; each `tool_use` gets one matching `tool_result` | [x] |
+| T-11 | Add role `worker`, its allow-list, and one run per company with a run record | 02, 21 | `src/tenant.ts`, `src/ap/run.ts`, `src/rules.ts`, `src/business.ts`, `src/server.ts`, `test/claude.ts`, `test/isolation.test.ts` | `isolation.test.ts`: `worker` is refused every other tool; one row is written even when a run fails | [x] |
 | T-12 | Run once locally for one company with the real model | 22, 24 | none | Manual: one `worker_runs` row with real tokens and cost | [ ] |
 | T-13 | Record that answer and replay it in tests | 24 | `test/fixtures/ap-run.json`, `test/budget.test.ts` | `budget.test.ts`: replay passes with no network call | [ ] |
 
